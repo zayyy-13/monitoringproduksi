@@ -3226,3 +3226,279 @@ body.modal-terbuka {
 @media (prefers-reduced-motion: reduce) {
     .w .btn-kosong { transition: none; }
 }
+
+/* =====================================================================
+   TAMPILAN BARU — Halaman Monitoring Produksi (#halamanMonitoring)
+   Hanya gaya (CSS). HTML, id, class, dan JS tidak diubah.
+   Pola: header polos dengan garis bawah, kartu putih tipis 12px,
+   kartu KPI rata kiri dengan garis aksen di atas, judul grafik ringkas.
+   Semua aturan dibatasi ke #halamanMonitoring supaya halaman lain aman.
+   ===================================================================== */
+
+/* Latar halaman putih bersih saat Monitoring Produksi tampil */
+.main-content:has(#halamanMonitoring:not([hidden])) { background: var(--surface); }
+
+#halamanMonitoring {
+    font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 24px 28px 48px;
+}
+#halamanMonitoring .g { gap: 14px; }
+
+/* ---------- Header: judul + subjudul kiri, aksi kanan, garis bawah ---------- */
+#halamanMonitoring > .hero {
+    margin: 0 0 20px;
+    padding: 0 0 16px;
+    border: 0;
+    border-bottom: 1px solid var(--bd);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+}
+#halamanMonitoring > .hero::before,
+#halamanMonitoring > .hero::after { content: none; display: none; }
+#halamanMonitoring > .hero:hover { transform: none; box-shadow: none; }
+#halamanMonitoring > .hero > div:first-child { gap: 12px; }
+#halamanMonitoring > .hero h1 {
+    margin: 0;
+    color: var(--tx);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.3px;
+    line-height: 1.25;
+}
+#halamanMonitoring > .hero h1 small {
+    margin-top: 3px;
+    color: var(--mut);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+#halamanMonitoring .hero-aksi { gap: 8px; }
+
+/* Dropdown regional: kotak filter dengan border tipis */
+#halamanMonitoring .hero .fl select {
+    height: 38px;
+    min-width: 170px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background-color: var(--surface);
+    color: var(--tx);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: none;
+}
+#halamanMonitoring .hero .fl select:hover { border-color: var(--ac); }
+#halamanMonitoring .hero .fl select:focus-visible {
+    border-color: var(--ac);
+    outline: 2px solid rgba(47, 143, 91, .35);
+    outline-offset: 0;
+}
+
+/* Tombol Unduh PPT & layar penuh: gaya tombol outline seperti "Refresh" */
+#halamanMonitoring .w .btn-ppt,
+#halamanMonitoring .btn-ppt {
+    height: 38px;
+    align-self: auto;
+    padding: 0 14px;
+    gap: 8px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--tx);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+    filter: none;
+    transform: none;
+}
+#halamanMonitoring .btn-ppt::before { display: none; }
+#halamanMonitoring .btn-ppt:hover {
+    background: var(--hover);
+    border-color: var(--ac);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+    filter: none;
+    transform: none;
+}
+#halamanMonitoring .btn-ppt .ppt-ikon {
+    width: 22px; height: 22px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ac);
+}
+#halamanMonitoring .btn-ppt .ppt-ikon svg { width: 16px; height: 16px; }
+#halamanMonitoring .btn-ppt .ppt-teks { color: var(--tx); }
+#halamanMonitoring .btn-ppt .ppt-panah { color: var(--mut); width: 14px; height: 14px; }
+#halamanMonitoring .hero-full {
+    width: 38px; height: 38px;
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--tx);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+}
+#halamanMonitoring .hero-full:hover { background: var(--hover); border-color: var(--ac); }
+
+/* ---------- Kartu umum: tipis, 12px, tanpa efek angkat ---------- */
+#halamanMonitoring .c {
+    padding: 18px 20px;
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .03);
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+#halamanMonitoring .c:hover {
+    transform: none;
+    border-color: rgba(47, 143, 91, .4);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+}
+
+/* ---------- Kartu KPI: label atas, angka besar rata kiri, aksen garis atas ---------- */
+#halamanMonitoring .k { gap: 14px; margin-bottom: 14px; }
+#halamanMonitoring .k .c {
+    align-items: flex-start;
+    justify-content: flex-start;
+    min-height: 104px;
+    padding: 16px 18px;
+    border: 1px solid var(--bd);
+    border-top: 2px solid var(--bd);
+    text-align: left;
+}
+#halamanMonitoring .k .c:nth-child(1) { border-top-color: #2f8f5b; }
+#halamanMonitoring .k .c:nth-child(2) { border-top-color: #3182ce; }
+#halamanMonitoring .k .c:nth-child(3) { border-top-color: #805ad5; }
+#halamanMonitoring .k .c:nth-child(4) { border-top-color: #dd6b20; }
+#halamanMonitoring .k .c span {
+    margin: 0 0 8px;
+    color: var(--mut);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+#halamanMonitoring .k .c b {
+    margin: 0;
+    color: var(--tx);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -.4px;
+    line-height: 1.2;
+}
+#halamanMonitoring .k .c i {
+    margin-top: 8px;
+    color: var(--mut);
+    font-size: 12px;
+}
+
+/* ---------- Judul kartu grafik: ringkas, tanpa penanda gradien ---------- */
+#halamanMonitoring .c > h2 {
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -.1px;
+}
+#halamanMonitoring .c > h2::before { content: none; display: none; }
+#halamanMonitoring .legend-ringkas { font-size: 11.5px; color: var(--mut); }
+#halamanMonitoring .grafik-penuh .cv { height: 340px; }
+
+/* Sub-judul blok grafik ringkas */
+#halamanMonitoring .grafik-ringkas .pdf-sub-title {
+    margin: 0 0 4px 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+#halamanMonitoring .grafik-ringkas .pdf-sub-title small { font-size: 11px; font-weight: 400; }
+
+/* ---------- Capaian Produksi per Kebun ---------- */
+#halamanMonitoring .kebun-mon { margin-top: 18px; }
+#halamanMonitoring .kebun-mon .kebun-mon-judul {
+    margin: 0 0 10px;
+    padding-left: 0;
+    color: var(--tx);
+    font-size: 14px;
+    font-weight: 600;
+}
+#halamanMonitoring .kebun-mon .kebun-mon-judul::before { content: none; display: none; }
+#halamanMonitoring .kebun-mon .kt-kolom {
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .03);
+}
+
+/* ---------- Historis & Proyeksi ---------- */
+#halamanMonitoring .apn-card {
+    margin-top: 14px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .03);
+}
+#halamanMonitoring .apn-card > h2 { font-size: 14px; font-weight: 600; letter-spacing: -.1px; margin: 0 0 4px; }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 768px) {
+    #halamanMonitoring { padding: 16px 14px 40px; }
+    #halamanMonitoring > .hero h1 { font-size: 19px; }
+    #halamanMonitoring .grafik-penuh .cv { height: 290px; }
+    #halamanMonitoring .k .c b { font-size: 22px; }
+}
+
+
+/* ---------------------------------------------------------------------
+   Lanjutan — "Capaian Produksi per Kebun" di Monitoring Produksi
+   (markup dibuat oleh kebun.js: .kebun-mon-judul, .kt-kolom, .kt-kepala,
+   .kt-blok, .kt-sub, .kt-leg). Hanya gaya; JS tidak diubah.
+   --------------------------------------------------------------------- */
+
+/* Judul section: sebelumnya memakai gaya h3 global (latar gradien hijau + garis kiri) */
+#halamanMonitoring .kebun-mon > h3.kebun-mon-judul {
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--tx);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -.1px;
+}
+
+/* Kartu kolom: tipis, 12px, seperti kartu lain */
+#halamanMonitoring .kebun-mon .kt-kolom {
+    padding: 18px 20px;
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .03);
+}
+
+/* Judul kartu: hilangkan garis hijau, latar gradien, dan sudut bulat dari h3 global */
+#halamanMonitoring .kebun-mon .kt-kepala { margin: 0 0 12px; }
+#halamanMonitoring .kebun-mon .kt-kepala h3 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -.1px;
+}
+#halamanMonitoring .kebun-mon .kt-kepala h3::before { content: none; display: none; }
+
+/* Legenda & sub-judul blok */
+#halamanMonitoring .kebun-mon .kt-leg { font-size: 11.5px; font-weight: 500; }
+#halamanMonitoring .kebun-mon .kt-blok h4 { font-size: 12px; font-weight: 600; letter-spacing: 0; }
+#halamanMonitoring .kebun-mon .kt-blok h4 small { font-size: 11px; font-weight: 400; }
+#halamanMonitoring .kebun-mon .kt-sub-t { font-size: 11px; font-weight: 500; }
+#halamanMonitoring .kebun-mon .kt-blok + .kt-blok { border-top: 1px solid var(--bd); }
+
+/* Bila elemen grafik per kebun lama (tersembunyi) ikut kebagian h3 gradien */
+#halamanMonitoring .kebun-grafik-kepala h2 { font-size: 14px; font-weight: 600; }
