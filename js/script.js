@@ -562,6 +562,7 @@ function renderGrafikProduksi(wilayah, ringkasan, protas) {
       ctx.font = fontCanvas(chart.config.options.indexAxis === 'y' ? 11 : 12, 600);
       ctx.textAlign = "center";
       
+      if (!chart.isDatasetVisible(0)) { ctx.restore(); return; }   // dataset disembunyikan lewat legend -> label ikut hilang
       chart.getDatasetMeta(0).data.forEach((bar, index) => {
         const nilai = chart.data.datasets[0].data[index];
         if (nilai != null && nilai > 0) {
@@ -633,7 +634,7 @@ function renderGrafikProduksi(wilayah, ringkasan, protas) {
     id: "labelGaris",
     afterDatasetsDraw(chart) {
       const idx = chart.data.datasets.findIndex((d) => d.type === "line");
-      if (idx < 0) return;
+      if (idx < 0 || !chart.isDatasetVisible(idx)) return;
       const garis = chart.getDatasetMeta(idx), batang = chart.getDatasetMeta(0), ctx = chart.ctx;
       const t = document.documentElement.getAttribute("data-theme");
       const gelap = t ? t === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -650,7 +651,7 @@ function renderGrafikProduksi(wilayah, ringkasan, protas) {
         const teksNilai = fmt(v, 2), lebar = ctx.measureText(teksNilai).width;
         const px = Math.min(Math.max(pt.x, lebar / 2 + 3), chart.width - lebar / 2 - 3);
         let py = pt.y - 11;
-        const bar = batang.data[i], nilaiBar = chart.data.datasets[0].data[i];
+        const bar = chart.isDatasetVisible(0) ? batang.data[i] : null, nilaiBar = chart.data.datasets[0].data[i];
         // hindari bertumpuk dengan angka Ton di atas batang
         if (bar && nilaiBar > 0 && Math.abs(py - (bar.y - 8)) < 14) py = pt.y + 21;
         if (py < 12) py = pt.y + 21;
@@ -661,7 +662,12 @@ function renderGrafikProduksi(wilayah, ringkasan, protas) {
     },
   };
 
-  const opsiGabungan = (adaGaris) => ({
+  // Batas sumbu dikunci dari data penuh agar skala tidak melompat ke 0–1 ketika dataset disembunyikan lewat legend
+  const batasMaks = (arr) => {
+    const v = arr.filter((x) => typeof x === "number" && isFinite(x));
+    return v.length ? Math.max(...v) : undefined;
+  };
+  const opsiGabungan = (adaGaris, dataTon, dataGaris) => ({
     ...opsi,
     layout: { padding: { top: 24 } },
     interaction: { mode: "index", intersect: false },
@@ -679,10 +685,13 @@ function renderGrafikProduksi(wilayah, ringkasan, protas) {
     },
     scales: {
       ...opsi.scales,
+      y: { ...opsi.scales.y, suggestedMax: batasMaks(dataTon || []), beginAtZero: true },
       y2: {
         display: adaGaris,
         position: "right",
         grace: "10%",
+        suggestedMax: batasMaks(dataGaris || []),
+        beginAtZero: true,
         ticks: { color: WARNA_GARIS, font: fontGrafik(12), callback: (v) => fmt(+v, 2) },
         grid: { drawOnChartArea: false },
         afterFit: (sk) => { sk.width += 12; },
@@ -720,7 +729,7 @@ function renderGrafikProduksi(wilayah, ringkasan, protas) {
         ...(adaGarisBulanan ? [datasetGaris(garisBulanan)] : []),
       ],
     },
-    options: opsiGabungan(adaGarisBulanan),
+    options: opsiGabungan(adaGarisBulanan, bulanan, garisBulanan),
   });
 
   const daftarCro = [...new Set(wilayah.map((w) => w.cro))];
@@ -730,6 +739,7 @@ function renderGrafikProduksi(wilayah, ringkasan, protas) {
     return bulanAda.length ? +jumlahArr(bulanAda).toFixed(2) : null;
   });
   const adaGarisCro = adaNilai(garisCro);
+  const dataTonCro = daftarCro.map((c) => jumlahArr(wilayah.filter((w) => w.cro === c).map(totalProduksi)));
 
   buatChart("c2", {
     type: "bar",
@@ -739,7 +749,7 @@ function renderGrafikProduksi(wilayah, ringkasan, protas) {
       datasets: [
         {
           label: "Ton",
-          data: daftarCro.map((c) => jumlahArr(wilayah.filter((w) => w.cro === c).map(totalProduksi))),
+          data: dataTonCro,
           yAxisID: "y",
           order: 1,
           backgroundColor: function(context) {
@@ -753,7 +763,7 @@ function renderGrafikProduksi(wilayah, ringkasan, protas) {
         ...(adaGarisCro ? [datasetGaris(garisCro)] : []),
       ],
     },
-    options: opsiGabungan(adaGarisCro),
+    options: opsiGabungan(adaGarisCro, dataTonCro, garisCro),
   });
 
   el("c3w").style.height = Math.max(260, protas.length * 22 + 40) + "px";

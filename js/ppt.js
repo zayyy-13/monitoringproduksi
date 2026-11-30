@@ -28,6 +28,20 @@
   const AKSEN_KPI = ["2F8F5B", "3182CE", "805AD5", "DD6B20"];
   const FONT = "Calibri";
 
+  /* ---------- Mode gelap: latar slide memakai foto kebun sawit ----------
+     Mode terang TIDAK berubah. Foto diambil dari variabel CSS --dash-foto (data URI di style.css). */
+  const modeGelap = () => {
+    const t = document.documentElement.getAttribute("data-theme");
+    return t ? t === "dark" : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  };
+  const fotoLatar = () => {
+    try {
+      const v = getComputedStyle(document.documentElement).getPropertyValue("--dash-foto") || "";
+      const m = v.match(/url\(\s*["']?data:([^"')]+)["']?\s*\)/);
+      return m ? m[1] : null;          // contoh: "image/jpeg;base64,...."
+    } catch (e) { return null; }
+  };
+
   /* ---------- Logo mitra (pojok kanan atas setiap slide) ---------- */
   const LOGO_DANANTARA = { data: "image/png;base64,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", rasio: 132 / 85 };   // Danantara Indonesia
   const LOGO_APN       = { data: "image/png;base64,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", rasio: 44 / 59 };     // Agrinas Palma Nusantara
@@ -244,7 +258,8 @@
     for (const el of [...akar.children]) {
       if (!el.offsetWidth || !el.offsetHeight) continue;
       try {
-        const k = await html2canvas(el, { backgroundColor: "#ffffff", scale: 2, useCORS: true, logging: false });
+        const k = await html2canvas(el, { backgroundColor: "#ffffff", scale: 2, useCORS: true, logging: false,
+          onclone: (dok) => { try { dok.documentElement.setAttribute("data-theme", "light"); } catch (e) {} } });
         const jdl = teks(el.querySelector("h2, h3, h4")) || "Capaian Produksi per Kebun";
         hasil.push({ judul: jdl, data: k.toDataURL("image/png").replace(/^data:/, ""), rasio: k.width / k.height });
       } catch (e) { }
@@ -432,27 +447,31 @@
     pres.author = "Dashboard Produksi TBS";
     pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 
+    const foto = modeGelap() ? fotoLatar() : null;          // null = mode terang (tampilan lama)
+    const warnaTeksLatar = foto ? "DCEBE2" : C.redup;       // teks yang berdiri langsung di atas latar
+    const lapisGelap = (tr) => ({ rect: { x: 0, y: 0, w: W, h: 7.5, fill: { color: "050D08", transparency: tr }, line: { color: "050D08", transparency: 100 } } });
+
     pres.defineSlideMaster({
       title: "ISI",
-      background: { color: C.latar },
-      objects: [
+      background: foto ? { data: foto, path: "latar-kebun." + (/png/i.test(foto.split(";")[0]) ? "png" : "jpg") } : { color: C.latar },
+      objects: (foto ? [lapisGelap(50)] : []).concat([
         { rect: { x: 0, y: 0, w: W, h: 1.05, fill: { color: C.hijauTua } } },
         { rect: { x: 0, y: 1.05, w: W, h: 0.06, fill: { color: C.emas } } },
         { rect: { x: 0.5, y: 0.3, w: 0.09, h: 0.45, fill: { color: C.emas } } },
-        { line: { x: 0.5, y: 7.0, w: W - 1, h: 0, line: { color: C.garis, width: 0.75 } } },
+        { line: { x: 0.5, y: 7.0, w: W - 1, h: 0, line: foto ? { color: "FFFFFF", width: 0.75, transparency: 70 } : { color: C.garis, width: 0.75 } } },
         { text: { text: "Monitoring Produksi TBS 2026 · " + d.lokasi,
-                  options: { x: 0.5, y: 7.05, w: 9, h: 0.3, fontSize: 11, color: C.redup, fontFace: FONT, margin: 0 } } },
+                  options: { x: 0.5, y: 7.05, w: 9, h: 0.3, fontSize: 11, color: warnaTeksLatar, fontFace: FONT, margin: 0 } } },
         { placeholder: { options: { name: "judul", type: "title", x: 0.75, y: 0.12, w: W - 3.7, h: 0.8, fontSize: 28, bold: true,
                                     color: C.putih, fontFace: FONT, align: "left", valign: "middle", margin: 0 }, text: "" } },
-      ],
-      slideNumber: { x: W - 1.2, y: 7.05, w: 0.7, h: 0.3, fontSize: 11, color: C.redup, fontFace: FONT, align: "right" },
+      ]),
+      slideNumber: { x: W - 1.2, y: 7.05, w: 0.7, h: 0.3, fontSize: 11, color: warnaTeksLatar, fontFace: FONT, align: "right" },
     });
     pres.defineSlideMaster({
       title: "SAMPUL",
-      background: { color: C.hijauTua },
-      objects: [
+      background: foto ? { data: foto, path: "latar-kebun." + (/png/i.test(foto.split(";")[0]) ? "png" : "jpg") } : { color: C.hijauTua },
+      objects: (foto ? [lapisGelap(35)] : []).concat([
         { rect: { x: 0, y: 0, w: 0.35, h: 7.5, fill: { color: C.emas } } },
-      ],
+      ]),
     });
 
     /* Kotak putih membulat di pojok kanan atas berisi logo Danantara + APN. skala 1 = slide isi. */
@@ -474,11 +493,16 @@
       s.addText(judul, { placeholder: "judul", fit: "shrink", fontSize: ukJudul });
       return s;
     };
-    const kartu = (s, x, y, w, h, garis) => s.addShape(pres.ShapeType.roundRect, {
+    const kartu = (s, x, y, w, h, garis) => s.addShape(pres.ShapeType.roundRect, foto ? {
+      x, y, w, h, rectRadius: 0.12,
+      fill: { color: "14291E", transparency: 68 },        // efek glass gelap transparan di atas foto kebun
+      line: { color: garis ? hex(garis) : "FFFFFF", width: 0.85, transparency: 72 },
+      shadow: { type: "outer", color: "000000", opacity: 0.25, blur: 10, offset: 3, angle: 90 },
+    } : {
       x, y, w, h, rectRadius: 0.12, fill: { color: C.putih }, line: { color: garis || C.garis, width: 0.75 },
       shadow: { type: "outer", color: "000000", opacity: 0.1, blur: 6, offset: 2, angle: 90 },
     });
-    const catatan = (s, t, y) => s.addText(t, { x: 0.5, y: y, w: W - 1, h: 0.4, fontSize: 12, italic: true, color: C.redup, fontFace: FONT, margin: 0, valign: "middle", isTextBox: true });
+    const catatan = (s, t, y) => s.addText(t, { x: 0.5, y: y, w: W - 1, h: 0.4, fontSize: 12, italic: true, color: warnaTeksLatar, fontFace: FONT, margin: 0, valign: "middle", isTextBox: true });
 
     const sumbu = { catAxisLabelFontFace: FONT, valAxisLabelFontFace: FONT, dataLabelFontFace: FONT, dataLabelFontBold: true,
                     catAxisLabelColor: C.teks, valAxisLabelColor: C.redup, dataLabelColor: C.teks,
@@ -735,7 +759,7 @@
       const s6 = slideIsi("Tren Indikator Panen · " + (ind && ind.label ? "Jan–" + ind.label[ind.label.length - 1] : "") + " · " + d.lokasi);
       if (!ind || !ind.kartu || !ind.kartu.length) {
         s6.addText("Data indikator panen untuk " + d.lokasi + " tidak ditemukan.",
-          { x: 0.5, y: 3.2, w: W - 1, h: 0.6, fontSize: 16, color: C.redup, fontFace: FONT, align: "center", margin: 0, isTextBox: true });
+          { x: 0.5, y: 3.2, w: W - 1, h: 0.6, fontSize: 16, color: warnaTeksLatar, fontFace: FONT, align: "center", margin: 0, isTextBox: true });
       } else {
         const wC = 4.0, hC = 2.7, gx = 0.17, x0 = (W - (3 * wC + 2 * gx)) / 2;
         ind.kartu.forEach((k, i) => {
